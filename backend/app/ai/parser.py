@@ -103,17 +103,3 @@ def parse_quick_add(text: str) -> Dict[str, Optional[str]]:
         "due_date": due_date,
     }
 
-
-if __name__ == "__main__":
-    # quick manual sanity-check examples
-    examples = [
-        "Finish login API tomorrow assign Rahul high priority",
-        "Write README by Friday assign Alice",
-        "Refactor sorting algorithm urgent",
-        "Fix bug in dashboard to John",
-        "Plan sprint meeting next Monday",
-    ]
-    for e in examples:
-        print(e)
-        print(parse_quick_add(e))
-        print("---")

@@ -78,15 +78,13 @@ def create_app() -> FastAPI:
     # -------------------------------------------------------------------
     # CORS Middleware
     # -------------------------------------------------------------------
-    print("CORS Origins:", config.CORS_ORIGINS)
-    
     app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     # -------------------------------------------------------------------
     # Root / health endpoints
     # -------------------------------------------------------------------
