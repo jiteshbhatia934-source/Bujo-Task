@@ -7,17 +7,35 @@ Prints explicit PASS / FAIL status for each test case.
 import sys
 import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend"))
+# Robust path handling to ensure app package is always discoverable
+current_dir = os.path.dirname(os.path.abspath(__file__))
+backend_dir = current_dir if os.path.basename(current_dir) == "backend" else os.path.join(current_dir, "backend")
+
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+if current_dir not in sys.path:
+    sys.path.insert(0, current_dir)
 
 from types import SimpleNamespace
-from app.algorithms import (
-    insertion_sort,
-    merge_sort,
-    quick_sort,
-    linear_search,
-    binary_search,
-    get_key_function,
-)
+
+try:
+    from app.algorithms import (
+        insertion_sort,
+        merge_sort,
+        quick_sort,
+        linear_search,
+        binary_search,
+        get_key_function,
+    )
+except ImportError:
+    from backend.app.algorithms import (
+        insertion_sort,
+        merge_sort,
+        quick_sort,
+        linear_search,
+        binary_search,
+        get_key_function,
+    )
 
 
 def create_dummy_task(title, priority, status_val):
