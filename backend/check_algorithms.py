@@ -1,5 +1,5 @@
 """
-Standalone Algorithm Verification Script for Masai Capstone Evaluation.
+Standalone Algorithm Verification Script for Masai Capstone Evaluation (Section 2 Task 7).
 Implements exact 7 test cases from Section 2 Task 7 specification.
 Prints PASS/FAIL for every case using plain if/else statements.
 """
