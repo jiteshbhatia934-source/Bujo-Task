@@ -48,23 +48,34 @@ _API_TO_ORM_TASK_STATUS: dict[str, TaskStatus] = {
     "Pending": TaskStatus.todo,
     "In Progress": TaskStatus.in_progress,
     "Completed": TaskStatus.done,
+    "todo": TaskStatus.todo,
+    "in_progress": TaskStatus.in_progress,
+    "done": TaskStatus.done,
+    "migrated": TaskStatus.migrated,
+    "cancelled": TaskStatus.cancelled,
 }
 
 _API_TO_ORM_TASK_PRIORITY: dict[str, TaskPriority] = {
     "Low": TaskPriority.low,
     "Medium": TaskPriority.medium,
     "High": TaskPriority.high,
+    "low": TaskPriority.low,
+    "medium": TaskPriority.medium,
+    "high": TaskPriority.high,
+    "urgent": TaskPriority.urgent,
 }
 
 
-def _api_status_to_orm(api_status: TaskStatusLiteral) -> TaskStatus:
+def _api_status_to_orm(api_status: str) -> TaskStatus:
     """Convert an API status string to its corresponding ORM Enum value."""
-    return _API_TO_ORM_TASK_STATUS[api_status]
+    key = str(api_status).strip()
+    return _API_TO_ORM_TASK_STATUS.get(key, _API_TO_ORM_TASK_STATUS.get(key.lower(), TaskStatus.todo))
 
 
-def _api_priority_to_orm(api_priority: TaskPriorityLiteral) -> TaskPriority:
+def _api_priority_to_orm(api_priority: str) -> TaskPriority:
     """Convert an API priority string to its corresponding ORM Enum value."""
-    return _API_TO_ORM_TASK_PRIORITY[api_priority]
+    key = str(api_priority).strip()
+    return _API_TO_ORM_TASK_PRIORITY.get(key, _API_TO_ORM_TASK_PRIORITY.get(key.lower(), TaskPriority.medium))
 
 
 # ---------------------------------------------------------------------------

@@ -50,10 +50,6 @@ class BenchmarkResponse(BaseModel):
     response_model=list[TaskResponse],
     status_code=status.HTTP_200_OK,
     summary="Get sorted tasks",
-    description=(
-        "Returns all tasks sorted by the specified field using "
-        "Insertion Sort, Merge Sort, or Quick Sort."
-    ),
 )
 def get_sorted_tasks(
     sort_by: Literal["title", "priority", "created_at"] = Query(
@@ -62,7 +58,7 @@ def get_sorted_tasks(
     ),
     algorithm: Literal["insertion_sort", "merge_sort", "quick_sort"] = Query(
         default="insertion_sort",
-        description="Sorting algorithm to use (insertion_sort, merge_sort, quick_sort)",
+        description="Sorting algorithm to use",
     ),
     reverse: bool = Query(
         default=False,
@@ -95,15 +91,12 @@ def get_sorted_tasks(
     response_model=list[TaskResponse],
     status_code=status.HTTP_200_OK,
     summary="Search tasks",
-    description=(
-        "Searches tasks by field and query string using Linear Search or Binary Search."
-    ),
 )
 def search_tasks(
     query: str = Query(
         ...,
         min_length=1,
-        description="Search term.",
+        description="Search term",
     ),
     field: Literal["title", "status", "priority"] = Query(
         default="title",
@@ -117,24 +110,49 @@ def search_tasks(
 ) -> list[TaskResponse]:
     tasks = get_all_tasks(db)
 
+    if not tasks:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No task matching '{query}' found.",
+        )
+
     try:
         if algorithm == "linear_search":
-            matched = linear_search(tasks, query, field)
+            res = linear_search(tasks, query, field)
         else:
             sort_field = field if field in ("title", "priority") else "title"
             try:
                 key_fn = get_key_function(sort_field)
                 sorted_tasks = insertion_sort(tasks, key_fn)
             except ValueError:
-                sorted_tasks = tasks  # type: ignore[assignment]
-            matched = binary_search(sorted_tasks, query, field)
+                sorted_tasks = tasks
+            res = binary_search(sorted_tasks, query, field)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
 
-    return matched  # type: ignore[return-value]
+    if isinstance(res, int):
+        if res == -1:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No task matching '{query}' found.",
+            )
+        target_list = sorted_tasks if algorithm == "binary_search" else tasks
+        return [target_list[res]]  # type: ignore[return-value]
+    elif isinstance(res, list):
+        if not res:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No task matching '{query}' found.",
+            )
+        return res  # type: ignore[return-value]
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"No task matching '{query}' found.",
+    )
 
 
 @router.get(
