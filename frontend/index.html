@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bujo Task Management</title>
+  <meta name="description" content="Production-ready Vanilla JavaScript frontend for Bujo Task Management." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Bujo home">Bujo</a>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="projects.html">📁 Projects</a>
+        <a href="tasks.html">✅ Tasks</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Task management</p>
+          <h1 class="page-title">Bujo Workspace</h1>
+        </div>
+        <div class="actions">
+          <a class="btn btn-secondary" href="projects.html">Projects</a>
+          <a class="btn btn-primary" href="tasks.html">Tasks</a>
+          <button class="btn btn-ghost" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">Theme</button>
+        </div>
+      </header>
+
+      <section class="hero-panel" aria-labelledby="home-heading">
+        <div>
+          <p class="eyebrow">FastAPI ready frontend</p>
+          <h2 id="home-heading">Plan projects, track tasks, and review work from one clean interface.</h2>
+          <p>Use the dashboard for metrics, projects for planning, and tasks for daily execution with search, sorting, filters, and AI Quick Add.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="dashboard.html">Open Dashboard</a>
+          <a class="btn btn-secondary" href="tasks.html">Manage Tasks</a>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Application modules">
+        <article class="summary-card">
+          <h2>Dashboard</h2>
+          <p>Review total users, projects, task status counts, and recent activity.</p>
+          <a href="dashboard.html">View dashboard</a>
+        </article>
+        <article class="summary-card">
+          <h2>Projects</h2>
+          <p>Create, edit, validate, and delete projects with clear empty and loading states.</p>
+          <a href="projects.html">Manage projects</a>
+        </article>
+        <article class="summary-card">
+          <h2>Tasks</h2>
+          <p>Run CRUD workflows with filters, algorithm search, sorting, and quick add.</p>
+          <a href="tasks.html">Manage tasks</a>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/theme.js"></script>
+</body>
+</html>

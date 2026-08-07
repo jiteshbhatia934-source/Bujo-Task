@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Projects | Bujo</title>
+  <meta name="description" content="Manage projects in Bujo Task Management." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/projects.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Bujo home">Bujo</a>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="projects.html" class="active" aria-current="page">📁 Projects</a>
+        <a href="tasks.html">✅ Tasks</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Planning</p>
+          <h1 class="page-title">Projects</h1>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-new-project" type="button">New Project</button>
+          <button class="btn btn-ghost" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">Theme</button>
+        </div>
+      </header>
+
+      <section class="content-section">
+        <section id="project-form-section" class="form-card" hidden aria-labelledby="form-heading">
+          <h2 id="form-heading">New Project</h2>
+          <form id="project-form" novalidate>
+            <div class="form-group">
+              <label for="project-name">Project Name</label>
+              <input id="project-name" name="name" type="text" placeholder="Project name" required />
+              <span class="field-error" id="project-name-error" role="alert" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="project-description">Description</label>
+              <textarea id="project-description" name="description" placeholder="Project summary"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="project-status">Status</label>
+              <select id="project-status" name="status">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" id="project-submit-btn" type="submit">Create Project</button>
+              <button class="btn btn-ghost" id="project-cancel-btn" type="button">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-labelledby="list-heading">
+          <div class="section-header">
+            <h2 id="list-heading">All Projects</h2>
+          </div>
+          <div id="projects-list" class="project-grid"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/projects.js"></script>
+</body>
+</html>

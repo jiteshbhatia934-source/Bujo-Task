@@ -1,0 +1,118 @@
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 18px;
+}
+
+.toolbar-group {
+  display: grid;
+  gap: 8px;
+}
+
+.toolbar-check {
+  align-content: end;
+}
+
+.toolbar-check label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.toolbar-check input {
+  width: auto;
+  min-height: auto;
+}
+
+.toolbar-search {
+  grid-column: 1 / -1;
+}
+
+.search-inner {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 150px 150px auto;
+  gap: 10px;
+}
+
+.task-list {
+  display: grid;
+  gap: 14px;
+}
+
+.task-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.task-card-body {
+  min-width: 0;
+}
+
+.task-card-title {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.task-card-desc {
+  margin: 0 0 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.task-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.task-card-meta-item {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.task-card-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-group-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 980px) {
+  .toolbar,
+  .search-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-inner .btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .toolbar,
+  .search-inner,
+  .task-card,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .task-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tasks | Bujo</title>
+  <meta name="description" content="Manage tasks in Bujo Task Management." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tasks.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Bujo home">Bujo</a>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="projects.html">📁 Projects</a>
+        <a href="tasks.html" class="active" aria-current="page">✅ Tasks</a>
+      </nav>
+    </aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Execution</p>
+      <h1 class="page-title">Tasks</h1>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" id="btn-quick-add" type="button">
+        Quick Add
+      </button>
+
+      <button class="btn btn-primary" id="btn-new-task" type="button">
+        New Task
+      </button>
+
+      <button class="btn btn-ghost" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">Theme</button>
+    </div>
+  </header>
+
+  <!-- ================= FILTERS ================= -->
+
+  <section class="toolbar" aria-label="Task filters and controls">
+
+    <div class="toolbar-group">
+      <label for="filter-priority">Priority</label>
+
+      <select id="filter-priority">
+        <option value="">All</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+
+    </div>
+
+    <div class="toolbar-group">
+      <label for="filter-status">Status</label>
+
+      <select id="filter-status">
+        <option value="">All</option>
+        <option value="todo">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="done">Completed</option>
+      </select>
+
+    </div>
+
+    <div class="toolbar-group">
+      <label for="sort-by">Sort by</label>
+
+      <select id="sort-by">
+        <option value="created_at">Created</option>
+        <option value="priority">Priority</option>
+        <option value="title">Title</option>
+      </select>
+
+    </div>
+
+    <div class="toolbar-group">
+      <label for="sort-algorithm">Sort algorithm</label>
+
+      <select id="sort-algorithm">
+        <option value="merge_sort">Merge Sort</option>
+        <option value="quick_sort">Quick Sort</option>
+      </select>
+
+    </div>
+
+    <div class="toolbar-group toolbar-check">
+      <label for="reverse-sort">
+        <input id="reverse-sort" type="checkbox">
+        Reverse order
+      </label>
+    </div>
+
+    <div class="toolbar-group toolbar-search">
+
+      <label for="search-input">Search</label>
+
+      <div class="search-inner">
+
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search tasks"
+        >
+
+        <select id="search-field">
+          <option value="title">Title</option>
+          <option value="status">Status</option>
+          <option value="priority">Priority</option>
+        </select>
+
+        <select id="search-algo">
+          <option value="linear_search">Linear</option>
+          <option value="binary_search">Binary</option>
+        </select>
+
+        <button
+          class="btn btn-primary"
+          id="btn-search"
+          type="button"
+        >
+          Search
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ================= TASK FORM ================= -->
+
+  <section class="content-section">
+
+    <section
+      id="task-form-section"
+      class="form-card"
+      hidden
+      aria-labelledby="task-form-heading"
+    >
+
+      <h2 id="task-form-heading">New Task</h2>
+
+      <form id="task-form" novalidate>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="task-title">Title</label>
+
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              placeholder="Task title"
+              required
+            >
+
+            <span
+              class="field-error"
+              id="task-title-error"
+            ></span>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="task-project">Project</label>
+
+            <select
+              id="task-project"
+              name="project_id"
+              required
+            ></select>
+
+            <span
+              class="field-error"
+              id="task-project-error"
+            ></span>
+
+          </div>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group form-group-wide">
+
+            <label for="task-description">Description</label>
+
+            <textarea
+              id="task-description"
+              name="description"
+              placeholder="Task details"
+            ></textarea>
+
+          </div>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label for="task-priority">Priority</label>
+
+            <select id="task-priority" name="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="task-status">Status</label>
+
+            <select id="task-status" name="status">
+              <option value="todo" selected>Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Completed</option>
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="task-due-date">Due Date</label>
+
+            <input
+              id="task-due-date"
+              name="due_date"
+              type="date"
+            >
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="task-user">Assignee User ID</label>
+
+            <input
+              id="task-user"
+              name="user_id"
+              type="number"
+              placeholder="Optional"
+              min="1"
+            >
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            class="btn btn-primary"
+            id="task-submit-btn"
+            type="submit"
+          >
+            Create Task
+          </button>
+
+          <button
+            class="btn btn-ghost"
+            id="task-cancel-btn"
+            type="button"
+          >
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- ================= QUICK ADD ================= -->
+
+    <section
+      id="quick-add-section"
+      class="form-card"
+      hidden
+      aria-labelledby="quick-add-heading"
+    >
+
+      <h2 id="quick-add-heading">AI Quick Add</h2>
+
+      <form id="quick-add-form" novalidate>
+
+        <div class="form-group">
+
+          <label for="quick-description">Task prompt</label>
+
+          <textarea
+            id="quick-description"
+            name="description"
+            placeholder="Example: Finish login API tomorrow assign Rahul high priority"
+            required
+          ></textarea>
+
+          <span
+            class="field-error"
+            id="quick-description-error"
+          ></span>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            class="btn btn-primary"
+            id="quick-add-submit"
+            type="submit"
+          >
+            Add Task
+          </button>
+
+          <button
+            class="btn btn-ghost"
+            id="quick-add-cancel"
+            type="button"
+          >
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- ================= TASK LIST ================= -->
+
+    <section aria-labelledby="tasks-list-heading">
+
+      <div class="section-header">
+        <h2 id="tasks-list-heading">All Tasks</h2>
+      </div>
+
+      <div
+        id="tasks-list"
+        class="task-list"
+      ></div>
+
+    </section>
+
+  </section>
+
+</main>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/theme.js"></script>
+<script type="module" src="js/tasks.js"></script>
+</body>
+</html>

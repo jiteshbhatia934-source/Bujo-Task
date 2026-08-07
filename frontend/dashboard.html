@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard | Bujo</title>
+  <meta name="description" content="Dashboard overview for Bujo Task Management." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Bujo home">Bujo</a>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" class="active" aria-current="page">📊 Dashboard</a>
+        <a href="projects.html">📁 Projects</a>
+        <a href="tasks.html">✅ Tasks</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+        <div class="act ions">
+          <button class="btn btn-secondary" id="refresh-dashboard" type="button">Refresh</button>
+          <button class="btn btn-ghost" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">Theme</button>
+        </div>
+      </header>
+
+      <section class="stats-grid" aria-label="Dashboard metrics">
+        <article class="stat-card">
+          <p class="stat-label">Total Users</p>
+          <p class="stat-value" id="stat-users">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Total Projects</p>
+          <p class="stat-value" id="stat-projects">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Total Tasks</p>
+          <p class="stat-value" id="stat-tasks">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Pending</p>
+          <p class="stat-value" id="stat-pending">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">In Progress</p>
+          <p class="stat-value" id="stat-in-progress">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Completed</p>
+          <p class="stat-value" id="stat-completed">0</p>
+        </article>
+      </section>
+
+      <section class="content-section" aria-labelledby="recent-projects-heading">
+        <div class="section-header">
+          <h2 id="recent-projects-heading">Recent Projects</h2>
+          <a href="projects.html" class="btn btn-secondary">View All</a>
+        </div>
+        <div id="recent-projects" class="items-grid"></div>
+      </section>
+
+      <section class="content-section" aria-labelledby="recent-tasks-heading">
+        <div class="section-header">
+          <h2 id="recent-tasks-heading">Recent Tasks</h2>
+          <a href="tasks.html" class="btn btn-secondary">View All</a>
+        </div>
+        <div id="recent-tasks" class="items-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
