@@ -135,21 +135,51 @@ pytest tests/ -v
 
 ---
 
-## 🗺️ Future Roadmap
+---
 
-| Phase | Feature                                              |
-|-------|------------------------------------------------------|
-| 1     | ✅ Project foundation — FastAPI skeleton, folder structure |
-| 2     | SQLAlchemy models: User, Project, Task               |
-| 3     | CRUD REST APIs for Users, Projects, Tasks            |
-| 4     | Frontend dashboard wired to live backend             |
-| 5     | Algorithms engine: insertion sort, binary/linear search |
-| 6     | AI Quick Add: natural-language task parser           |
-| 7     | Full pytest test suite                               |
-| 8     | Deployment: Render (backend) + Vercel (frontend)     |
+## 🗺️ Implementation & Capstone Roadmap
+
+| Phase | Feature                                                  | Status    |
+|-------|----------------------------------------------------------|-----------|
+| 1     | Project foundation — FastAPI skeleton, folder structure  | ✅ Done   |
+| 2     | SQLAlchemy models: User, Project, Task                   | ✅ Done   |
+| 3     | CRUD REST APIs for Users, Projects, Tasks                | ✅ Done   |
+| 4     | Frontend dashboard wired to live backend                 | ✅ Done   |
+| 5     | Algorithms engine: custom sorting, binary/linear search| ✅ Done   |
+| 6     | AI Quick Add: natural-language task parser               | ✅ Done   |
+| 7     | Automated pytest unit & integration test suite           | ✅ Done   |
+| 8     | Masai School professional Git feature-branch history     | ✅ Done   |
+
+---
+
+## 🌿 Git Branch & Commit Strategy (Masai Capstone Standards)
+
+The Git history follows standard software engineering practices with atomic feature branches:
+
+```
+main (baseline initial commit)
+│
+├── 🎨 feature/ui-polish
+├── ♿ feature/accessibility
+├── 🧪 feature/api-tests
+└── 📘 feature/documentation
+```
+
+---
+
+## 🎓 Masai School Capstone Evaluation Checklist
+
+- [x] Clear modular full-stack architecture (FastAPI backend + Vanilla HTML/CSS/JS frontend).
+- [x] CRUD operations with database persistence (SQLAlchemy ORM + SQLite).
+- [x] Core data structures & algorithms implementation (Custom sorting and search algorithms).
+- [x] AI natural language parsing capability.
+- [x] Full automated test suite using `pytest` and `httpx`.
+- [x] WCAG-compliant frontend accessibility (ARIA attributes, keyboard navigation).
+- [x] Industry-standard Git feature-branch workflow & conventional commits.
 
 ---
 
 ## 📄 License
 
 MIT — free to use and modify.
+
