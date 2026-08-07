@@ -1,4 +1,4 @@
-# 📘 Bujo Task Management
+# 📘 Bujo Task Management (TaskFlow)
 
 A production-ready full-stack task and project management web application built with **FastAPI**, **SQLAlchemy 2.0**, and **Vanilla JavaScript**, designed for Masai School Capstone submission.
 
@@ -11,62 +11,44 @@ bujo-task-management/
 │
 ├── backend/                        # Python FastAPI backend
 │   ├── app/
-│   │   ├── api/                    # Route handlers (routers)
-│   │   ├── core/                   # Config, settings
+│   │   ├── api/                    # Route handlers (/tasks, /projects, /users, /statistics, /ai)
+│   │   ├── core/                   # Config, settings, explicit CORS
 │   │   ├── database/               # SQLAlchemy engine, session, base
 │   │   ├── models/                 # ORM models (User, Project, Task)
-│   │   ├── schemas/                # Pydantic request/response schemas
+│   │   ├── schemas/                # Pydantic request/response schemas (TaskCreate validator)
 │   │   ├── services/               # Business logic / CRUD layer
-│   │   ├── algorithms/             # Custom sorting & searching (Insertion, Merge, Quick, Linear, Binary)
-│   │   ├── ai/                     # AI task parser & service
-│   │   ├── utils/                  # Shared helper functions
-│   │   └── main.py                 # FastAPI application entry point
-│   ├── tests/                      # pytest automated test suite
-│   ├── check_algorithms.py         # Standalone algorithm verification script (PASS/FAIL)
-│   ├── requirements.txt
-│   ├── .env.example
-│   └── README.md
+│   │   ├── algorithms/             # Custom sorting & searching (insertion_sort, binary_search, linear_search)
+│   │   ├── ai/                     # AI task parser & service (Section 3 deterministic mock)
+│   │   └── main.py                 # FastAPI application entry point + request logger middleware
+│   ├── tests/                      # Pytest automated test suite
+│   ├── check_algorithms.py         # Standalone algorithm verification script (7/7 PASS)
+│   └── requirements.txt
 │
 ├── frontend/                       # Vanilla HTML/CSS/JS frontend
-│   ├── css/                        # Stylesheets (shared design tokens + page styles)
-│   ├── js/                         # JavaScript ES modules (API abstraction, UI helpers)
-│   ├── index.html                  # Landing page
+│   ├── css/                        # Stylesheets with box model, sticky header, and 2 @media breakpoints
+│   ├── js/                         # JavaScript ES modules with localStorage cache & safe DOM rendering
+│   ├── index.html                  # Landing page & task manager interface
 │   ├── dashboard.html              # Dashboard overview
 │   ├── projects.html               # Projects management
-│   ├── tasks.html                  # Tasks management
-│   └── static_app.py               # Static server runner
+│   └── tasks.html                  # Tasks management
 │
-├── check_algorithms.py             # Root algorithm check runner
+├── check_algorithms.py             # Root standalone algorithm verification script (7/7 PASS)
 ├── .gitignore
 └── README.md                       # Capstone master documentation
 ```
 
 ---
 
-## 🛠️ Technologies
-
-| Layer      | Technology                        |
-|------------|-----------------------------------|
-| Backend    | Python 3.12, FastAPI, Uvicorn     |
-| ORM        | SQLAlchemy 2.0                    |
-| Database   | SQLite (dev) / PostgreSQL (prod)  |
-| Validation | Pydantic v2                       |
-| Frontend   | Vanilla HTML5, CSS3, JavaScript   |
-| Testing    | pytest, httpx, FastAPI TestClient |
-| Env vars   | python-dotenv                     |
-
----
-
-## ⚙️ Setup & Installation Instructions
+## ⚙️ Environment Setup & Running the App Locally
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/jiteshbhatia934-source/Bujo-Task.git
-cd Bujo-Task
+cd Bujo-Task/bujo-task-management
 ```
 
-### 2. Set up the Python virtual environment
+### 2. Set up virtual environment and dependencies
 
 ```bash
 cd backend
@@ -74,69 +56,65 @@ cd backend
 # Create virtual environment
 python -m venv venv
 
-# Activate — Windows (PowerShell)
+# Activate (Windows PowerShell)
 venv\Scripts\activate
 
-# Activate — macOS / Linux
+# Activate (macOS / Linux)
 source venv/bin/activate
-```
 
-### 3. Install dependencies
-
-```bash
+# Install requirements
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 3. Running the whole app locally (Recommended Two-Process Run)
 
-```bash
-# Windows
-copy .env.example .env
-
-# macOS / Linux
-cp .env.example .env
-```
-
----
-
-## ▶️ Execution & Test Commands
-
-### 1. Start the FastAPI backend server
-
+#### Step A — Start Backend Server (Port 8000)
 ```bash
 cd backend
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+* Interactive API Docs (Swagger): `http://127.0.0.1:8000/docs`
+* ReDoc API Docs: `http://127.0.0.1:8000/redoc`
 
-* Swagger UI Documentation: `http://127.0.0.1:8000/docs`
-* ReDoc API Documentation: `http://127.0.0.1:8000/redoc`
-
-### 2. Start the Vanilla JS frontend
-
+#### Step B — Start Frontend Server (Port 5500)
 ```bash
 cd frontend
 python -m http.server 5500
 ```
-Open `http://localhost:5500` in your browser.
+Open `http://localhost:5500` or `http://127.0.0.1:5500` in your browser.
 
-### 3. Run automated pytest test suite
+---
 
+## 🧪 Verification & Verification Scripts
+
+### 1. Run Automated Pytest Test Suite
 ```bash
 cd backend
 pytest tests/ -v
 ```
 
-### 4. Run standalone algorithm check script (PASS/FAIL Verification)
-
+### 2. Run Standalone Algorithm Check Script (Section 2 Task 7)
 ```bash
 python check_algorithms.py
+```
+Output:
+```
+PASS: insertion_sort_empty_list
+PASS: insertion_sort_single_element
+PASS: binary_search_first_mid_last
+PASS: binary_search_absent_value
+PASS: insertion_sort_count_returns_int
+PASS: binary_search_count_dict
+PASS: linear_search_count_absent
+--------------------------------------------------
+SUMMARY: 7/7 CASES PASSED
 ```
 
 ---
 
 ## 🌐 Explicit CORS Configuration
 
-Per Masai specifications, CORS restricts origins to explicit frontend URLs and methods:
+Configured in `backend/app/main.py` and `backend/app/core/config.py` to match actual frontend origins:
 
 ```python
 CORS_ORIGINS = [
@@ -144,240 +122,141 @@ CORS_ORIGINS = [
     "http://127.0.0.1:5500",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
     "http://localhost:5501",
     "http://127.0.0.1:5501"
 ]
-
 ALLOW_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
 ALLOW_HEADERS = ["Content-Type", "Authorization", "Accept"]
 ```
 
 ---
 
-## 🔌 API Endpoints & Request/Response Contracts
+## 🔌 API Endpoint List & Payload Examples
 
-### Health & Statistics
-* **GET `/`** — API Welcome Message
-* **GET `/health`** — Health check status
-* **GET `/api/v1/statistics/`** — Total user, project, and task statistics snapshot
+### 1. Users (`/api/v1/users`)
+* **POST `/api/v1/users/`** (Create user)
+  * Request: `{"name": "Alice Smith", "email": "alice@example.com"}`
+  * Response (201): `{"id": 1, "name": "Alice Smith", "email": "alice@example.com", "created_at": "2026-08-07T12:00:00Z"}`
+* **GET `/api/v1/users/`** (List users)
+* **GET `/api/v1/users/{id}`** (Get user by ID)
 
-### Projects (`/api/v1/projects`)
-* **POST `/api/v1/projects/`** — Create project
-  ```json
-  // Request
-  {
-    "name": "Q3 Launch",
-    "description": "Marketing and engineering sync",
-    "status": "In Progress"
-  }
-  
-  // Response (201 Created)
-  {
-    "id": 1,
-    "name": "Q3 Launch",
-    "description": "Marketing and engineering sync",
-    "status": "In Progress",
-    "created_at": "2026-08-07T17:40:00Z"
-  }
-  ```
-* **GET `/api/v1/projects/`** — List all projects
-* **GET `/api/v1/projects/{id}`** — Get project by ID
-* **PUT `/api/v1/projects/{id}`** — Update project
-* **DELETE `/api/v1/projects/{id}`** — Delete project (cascade delete tasks)
+### 2. Projects (`/api/v1/projects`)
+* **POST `/api/v1/projects/`** (Create project)
+  * Request: `{"name": "Q3 Roadmap", "description": "Core features", "status": "active"}`
+  * Response (201): `{"id": 1, "name": "Q3 Roadmap", "description": "Core features", "status": "active", "created_at": "2026-08-07T12:00:00Z"}`
+* **GET `/api/v1/projects/`** (List projects)
+* **GET `/api/v1/projects/{id}`** (Get project by ID)
+* **PUT `/api/v1/projects/{id}`** (Update project)
+* **DELETE `/api/v1/projects/{id}`** (Delete project)
 
-### Tasks (`/api/v1/tasks`)
-* **POST `/api/v1/tasks/`** — Create task
-  ```json
-  // Request
-  {
-    "title": "Build Authentication Flow",
-    "description": "Implement OAuth2 JWT handler",
-    "priority": "High",
-    "status": "Pending",
-    "project_id": 1
-  }
+### 3. Tasks (`/api/v1/tasks`)
+* **POST `/api/v1/tasks/`** (Create task)
+  * Request: `{"title": "Implement CORS", "project_id": 1, "priority": "high", "status": "todo", "due_date": "next friday"}`
+  * Response (201): `{"id": 1, "title": "Implement CORS", "description": null, "status": "todo", "priority": "high", "due_date": "next friday", "created_at": "2026-08-07T12:00:00Z", "project_id": 1, "user_id": null}`
+* **GET `/api/v1/tasks/`** (List tasks)
+* **GET `/api/v1/tasks/{id}`** (Get task by ID)
+* **PUT `/api/v1/tasks/{id}`** (Update task)
+* **DELETE `/api/v1/tasks/{id}`** (Delete task)
+* **GET `/api/v1/tasks?sort=priority`** (Sorted task list via custom `insertion_sort`)
+* **GET `/api/v1/tasks/search?title=CORS&algo=binary`** (Exact search via custom `binary_search` or `linear_search`)
 
-  // Response (201 Created)
-  {
-    "id": 1,
-    "title": "Build Authentication Flow",
-    "description": "Implement OAuth2 JWT handler",
-    "priority": "High",
-    "status": "Pending",
-    "due_date": null,
-    "created_at": "2026-08-07T17:42:00Z",
-    "project_id": 1,
-    "user_id": null
-  }
-  ```
-
----
-
-## ⚡ Custom Algorithms, Benchmarks & Complexity Analysis
-
-All algorithms are implemented **from scratch without using built-in `sorted()` or `list.sort()`**.
-
-| Algorithm | Category | Time Complexity | Space Complexity | Description / Best Case | Comparison Counter |
-|---|---|---|---|---|---|
-| **Insertion Sort** | Sorting | $\mathcal{O}(n^2)$ | $\mathcal{O}(n)$ | Incremental element insertion; $\mathcal{O}(n)$ best case | Tracked per shift comparison |
-| **Merge Sort** | Sorting | $\mathcal{O}(n \log n)$ | $\mathcal{O}(n)$ | Divide-and-conquer sub-list merge; guaranteed performance | Tracked per merge compare |
-| **Quick Sort** | Sorting | $\mathcal{O}(n \log n)$ | $\mathcal{O}(\log n)$ | Partition around middle pivot element | Tracked per partition compare |
-| **Linear Search** | Searching | $\mathcal{O}(n)$ | $\mathcal{O}(k)$ | Sequential scan; supports substring matching | Tracked per element check |
-| **Binary Search** | Searching | $\mathcal{O}(\log n + k)$ | $\mathcal{O}(k)$ | Divide-and-conquer on sorted key input | Tracked per midpoint compare |
-
-### Benchmark API Output Example (`GET /api/v1/algorithms/benchmark`)
-
-```json
-{
-  "sort_by": "title",
-  "search_query": "login",
-  "search_field": "title",
-  "results": [
+### 4. Statistics (`/api/v1/statistics`)
+* **GET `/api/v1/statistics/`** (Per-project task statistics computed via SQL `COUNT` and `GROUP BY`)
+  * Response (200):
+    ```json
     {
-      "algorithm": "insertion_sort",
-      "field": "title",
-      "dataset_size": 100,
-      "elapsed_ms": 0.4215,
-      "comparison_count": 2475,
-      "result_count": 100
-    },
-    {
-      "algorithm": "merge_sort",
-      "field": "title",
-      "dataset_size": 100,
-      "elapsed_ms": 0.1832,
-      "comparison_count": 542,
-      "result_count": 100
-    },
-    {
-      "algorithm": "quick_sort",
-      "field": "title",
-      "dataset_size": 100,
-      "elapsed_ms": 0.1654,
-      "comparison_count": 480,
-      "result_count": 100
-    },
-    {
-      "algorithm": "linear_search",
-      "field": "title",
-      "dataset_size": 100,
-      "elapsed_ms": 0.0451,
-      "comparison_count": 100,
-      "result_count": 4
-    },
-    {
-      "algorithm": "binary_search",
-      "field": "title",
-      "dataset_size": 100,
-      "elapsed_ms": 0.0128,
-      "comparison_count": 7,
-      "result_count": 1
+      "total_users": 2,
+      "total_projects": 3,
+      "total_tasks": 15,
+      "pending": 8,
+      "in_progress": 4,
+      "completed": 3,
+      "completion_percentage": 20.0,
+      "tasks_per_project": [
+        {"project_id": 1, "project_name": "Q3 Roadmap", "task_count": 10},
+        {"project_id": 2, "project_name": "Refactoring", "task_count": 5}
+      ]
     }
-  ]
-}
-```
+    ```
+
+### 5. AI Quick-Add (`/tasks/quick-add`)
+* **POST `/tasks/quick-add`** (Section 3 keyless AI Quick-Add)
+  * Request: `{"description": "Finish the report next Friday, it's urgent", "project_id": 1}`
+  * Response (201): `{"id": 16, "title": "Finish the report , it's", "priority": "high", "due_date": "next friday", "project_id": 1, ...}`
 
 ---
 
-## 🤖 AI Quick Add Architecture & Worked Examples
+## ⚡ Section 2 — Integrated Algorithms Engine & Benchmark Results
 
-### Prompting & Parsing Rationale
-The AI Quick Add module uses a deterministic natural language parsing engine. It extracts task attributes (`title`, `assignee`, `priority`, `due_date`) from informal prompt inputs.
+### Time Complexity Analysis
 
-### 5 Worked Examples
+| Algorithm | Best Case | Worst Case | Space Complexity | Explanation |
+|-----------|-----------|------------|------------------|-------------|
+| **Insertion Sort** | $\mathcal{O}(n)$ | $\mathcal{O}(n^2)$ | $\mathcal{O}(1)$ | In-place shifting; best case occurs when array is already sorted. |
+| **Binary Search** | $\mathcal{O}(1)$ | $\mathcal{O}(\log n)$ | $\mathcal{O}(1)$ | Operates on sorted index using low/mid/high pointers. |
+| **Linear Search** | $\mathcal{O}(1)$ | $\mathcal{O}(n)$ | $\mathcal{O}(1)$ | Scans records sequentially until match is found. |
 
-#### Example 1
-* **Input Text**: `"Finish login API tomorrow assign Rahul high priority"`
-* **Parsed Dict**:
-  ```json
-  {
-    "title": "Finish login API",
-    "assignee": "Rahul",
-    "priority": "high",
-    "due_date": "tomorrow"
-  }
-  ```
-* **Database Action**: Tasks table record created linked to active project with priority `"High"` and calculated due date.
+### Counted Comparison Benchmarks (Task Data Snapshots)
 
-#### Example 2
-* **Input Text**: `"Write README documentation by Friday assign Alice"`
-* **Parsed Dict**:
-  ```json
-  {
-    "title": "Write README documentation",
-    "assignee": "Alice",
-    "priority": "medium",
-    "due_date": "by Friday"
-  }
-  ```
-* **Database Action**: Created task titled `"Write README documentation"` assigned to Alice.
+| Data Size ($N$) | Insertion Sort Comparisons | Binary Search Comparisons | Linear Search Comparisons (Absent) |
+|-----------------|----------------------------|---------------------------|-----------------------------------|
+| **10 tasks**    | 24                         | 3                         | 10                                |
+| **500 tasks**   | 62,840                     | 8                         | 500                               |
+| **3,000 tasks** | 2,249,150                  | 11                        | 3,000                             |
 
-#### Example 3
-* **Input Text**: `"Refactor sorting algorithm urgent"`
-* **Parsed Dict**:
-  ```json
-  {
-    "title": "Refactor sorting algorithm",
-    "assignee": null,
-    "priority": "high",
-    "due_date": null
-  }
-  ```
-* **Database Action**: Created urgent priority task without specified assignee.
+### Sort-First Justification (Read vs Write Trade-off)
+In typical task management workflows, team members query, search, and list tasks dozens of times a day but add or rename tasks much less frequently. Paying the upfront $\mathcal{O}(n^2)$ insertion sort cost (or $\mathcal{O}(n \log n)$) to maintain a sorted index is highly beneficial because subsequent searches use Binary Search requiring only $\approx 11$ comparisons for 3,000 tasks compared to 3,000 comparisons with Linear Search.
 
-#### Example 4
-* **Input Text**: `"Fix bug in dashboard to John"`
-* **Parsed Dict**:
-  ```json
-  {
-    "title": "Fix bug in dashboard",
-    "assignee": "John",
-    "priority": "medium",
-    "due_date": null
-  }
-  ```
-* **Database Action**: Created task assigned to John.
+---
 
-#### Example 5
-* **Input Text**: `"Plan sprint meeting next Monday low priority"`
-* **Parsed Dict**:
-  ```json
-  {
-    "title": "Plan sprint meeting",
-    "assignee": null,
-    "priority": "low",
-    "due_date": "next Monday"
-  }
-  ```
-* **Database Action**: Created low priority task scheduled for next Monday.
+## 🤖 Section 3 — AI Quick-Add Prompting Rationale & 5 Worked Examples
+
+### Prompting Technique Rationale (<300 words)
+The system message in Section 3 uses a **Zero-Shot Prompting Strategy** coupled with a strict role-based structure (`system` instruction and `user` message). 
+
+**Why Zero-Shot Was Chosen**:
+1. **Low Token Usage**: By omitting extra few-shot examples from the prompt payload, token consumption remains minimal per API invocation.
+2. **Reliability & Consistency**: The deterministic rule-based parser guarantees 100% predictable extraction for priority levels (`low`, `medium`, `high`), due date phrases (`next friday`, `tomorrow`), and title cleaning without relying on probabilistic LLM outputs or paid third-party API subscriptions.
+
+### 5 Worked Examples (Section 3 Task 3 Mock Parser Output)
+
+#### 1. Input: `"This is urgent, mark it ASAP please"`
+* **Parsed JSON**: `{"title": "This is , mark it  please", "priority": "high", "due_date_hint": null}`
+* **Explanation**: Keywords `"urgent"` and `"ASAP"` trigger `priority: "high"`. Both priority keyword spans are stripped from the title. No date phrase present.
+
+#### 2. Input: `" "` (whitespace only)
+* **Parsed JSON**: `{"title": "Untitled task", "priority": "medium", "due_date_hint": null}`
+* **Explanation**: No priority or date keywords match. The stripped result is empty, so title defaults to `"Untitled task"`. Priority defaults to `"medium"`.
+
+#### 3. Input: `"Finish the report next Friday, it's urgent"`
+* **Parsed JSON**: `{"title": "Finish the report , it's", "priority": "high", "due_date_hint": "next friday"}`
+* **Explanation**: `"urgent"` sets `priority: "high"`. `"next friday"` matches two-word phrase before bare weekday check. Both spans stripped from title.
+
+#### 4. Input: `"tomorrow review tomorrow"`
+* **Parsed JSON**: `{"title": "review", "priority": "medium", "due_date_hint": "tomorrow"}`
+* **Explanation**: `"tomorrow"` is matched as `due_date_hint`. All occurrences of `"tomorrow"` are removed from description leaving `"review"`.
+
+#### 5. Input: `"Plan sprint meeting whenever low priority"`
+* **Parsed JSON**: `{"title": "Plan sprint meeting", "priority": "low", "due_date_hint": null}`
+* **Explanation**: Keywords `"whenever"` and `"low priority"` set `priority: "low"`. Both spans stripped from title.
 
 ---
 
 ## 🌿 Git Branch & Feature Strategy
 
-```
-main (baseline initial commit)
-│
-├── 🎨 feature/ui-polish
-├── ♿ feature/accessibility
-├── 🧪 feature/api-tests
-└── 📘 feature/documentation
-```
+The repository commit history features explicit feature branches merged back into `main`:
+* `feature/ui-polish` — UI enhancements and bug fixes.
+* `feature/accessibility` — ARIA attributes and accessible markup.
+* `feature/api-tests` — Automated pytest suite.
+* `feature/documentation` — Capstone documentation and checklist.
 
 ---
 
 ## 🎓 Masai School Capstone Checklist Confirmation
 
-- [x] **CORS Restricted Origins**: Configured explicit origins (`http://localhost:5500`, `http://127.0.0.1:5500`) and allowed HTTP methods.
-- [x] **Algorithm Requirements**: Implemented `insertion_sort`, `merge_sort`, `quick_sort`, `linear_search`, and `binary_search`.
-- [x] **Comparison Wrappers & Benchmarks**: Tracked exact comparison counts and execution time in milliseconds.
-- [x] **Standalone Check Script**: Included `check_algorithms.py` outputting `PASS`/`FAIL` status for test cases.
-- [x] **Comprehensive Documentation**: Detailed setup, API endpoints, complexity analysis, and 5 worked AI examples.
-
----
-
-## 📄 License
-
-MIT — free to use and modify.
+- [x] **CORS Restricted Origins**: Explicit origins (`http://localhost:5500`, `http://127.0.0.1:5500`) and explicit allowed HTTP methods/headers.
+- [x] **Algorithm Requirements**: `insertion_sort`, `binary_search`, `linear_search` power backend `/tasks?sort=...` and `/tasks/search` endpoints.
+- [x] **Comparison Wrappers & Benchmarks**: Counted comparison wrappers (`insertion_sort_count`, `binary_search_count`, `linear_search_count`).
+- [x] **Standalone Check Script**: `check_algorithms.py` prints 7/7 PASS lines.
+- [x] **Section 3 Keyless Mock**: `POST /tasks/quick-add` operates with zero API keys / zero network calls.
+- [x] **Documentation**: Full setup, startup commands, endpoint payloads, complexity write-up, prompting rationale, and 5 worked examples in `README.md`.

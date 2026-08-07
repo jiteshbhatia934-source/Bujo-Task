@@ -1,138 +1,86 @@
 """
-Searching algorithms — Linear Search and Binary Search for Task objects.
-
-Both algorithms search a list of Task ORM instances and return all
-tasks that match the given query string against a specified field.
-
-Supported search fields:
-    - title    : substring match (linear) / exact match (binary)
-    - status   : exact ORM enum value match
-    - priority : exact ORM enum value match
+Searching algorithms — Linear Search and Binary Search for Task objects / dictionaries.
 """
 
 from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from app.models.task import Task
+from typing import Any
 
 
-def _get_field_value(task: "Task", field: str) -> str:
-    raw = getattr(task, field, None)
-    if raw is None:
-        return ""
-    if hasattr(raw, "value"):
-        return str(raw.value).lower()
-    return str(raw).lower()
+def _get_val(record: Any, key: Any) -> Any:
+    if callable(key):
+        return key(record)
+    if isinstance(record, dict):
+        return record.get(key)
+    return getattr(record, str(key), None)
 
-
-def _validate_field(field: str) -> None:
-    allowed = {"title", "status", "priority"}
-    if field not in allowed:
-        raise ValueError(
-            f"Invalid search field: {field!r}. Allowed values: {sorted(allowed)}"
-        )
-
-
-# ---------------------------------------------------------------------------
-# Linear Search
-# ---------------------------------------------------------------------------
 
 def linear_search(
-    tasks: list["Task"],
-    query: str,
-    field: str = "title",
-) -> list["Task"]:
-    """Find all matching tasks using Linear Search O(n)."""
-    matches, _ = linear_search_with_count(tasks, query, field)
-    return matches
+    records: list[Any],
+    target_value: Any,
+    key: Any = "title",
+) -> Any:
+    """Scan every record in order and return index of first match, or -1 if absent."""
+    for idx, rec in enumerate(records):
+        val = _get_val(rec, key)
+        if val == target_value or (isinstance(val, str) and target_value.lower() in val.lower()):
+            return idx
+    return -1
 
 
-def linear_search_with_count(
-    tasks: list["Task"],
-    query: str,
-    field: str = "title",
-) -> tuple[list["Task"], int]:
-    """Find matching tasks using Linear Search and return (matches, comparison_count)."""
-    _validate_field(field)
-    query_lower = query.lower()
-    results: list["Task"] = []
+def linear_search_count(
+    records: list[Any],
+    target_value: Any,
+    key: Any = "title",
+) -> dict[str, int]:
+    """Section 2 Task 5 wrapper: returns {"index": int, "comparison_count": int}."""
     comparisons = 0
+    found_idx = -1
 
-    for task in tasks:
+    for idx, rec in enumerate(records):
         comparisons += 1
-        value = _get_field_value(task, field)
-        if field == "title":
-            if query_lower in value:
-                results.append(task)
-        else:
-            if value == query_lower:
-                results.append(task)
+        val = _get_val(rec, key)
+        if val == target_value or (isinstance(val, str) and target_value.lower() in val.lower()):
+            found_idx = idx
+            break
 
-    return results, comparisons
+    return {"index": found_idx, "comparison_count": comparisons}
 
-
-# ---------------------------------------------------------------------------
-# Binary Search
-# ---------------------------------------------------------------------------
 
 def binary_search(
-    tasks: list["Task"],
-    query: str,
-    field: str = "title",
-) -> list["Task"]:
-    """Find matching tasks using Binary Search O(log n + k) on sorted input."""
-    matches, _ = binary_search_with_count(tasks, query, field)
-    return matches
+    sorted_records: list[Any],
+    target_value: Any,
+    key: Any = "title",
+) -> Any:
+    """Binary search on sorted list, returns index of matching record or -1 if absent."""
+    res = binary_search_count(sorted_records, target_value, key)
+    return res["index"]
 
 
-def binary_search_with_count(
-    tasks: list["Task"],
-    query: str,
-    field: str = "title",
-) -> tuple[list["Task"], int]:
-    """Find matching tasks using Binary Search and return (matches, comparison_count)."""
-    _validate_field(field)
+def binary_search_count(
+    sorted_records: list[Any],
+    target_value: Any,
+    key: Any = "title",
+) -> dict[str, int]:
+    """Section 2 Task 5 wrapper: returns {"index": int, "comparison_count": int}."""
+    if not sorted_records:
+        return {"index": -1, "comparison_count": 0}
 
-    if not tasks:
-        return [], 0
-
-    query_lower = query.lower()
-    lo, hi = 0, len(tasks) - 1
-    match_index: int = -1
+    lo, hi = 0, len(sorted_records) - 1
+    target_str = str(target_value).lower()
     comparisons = 0
+    found_idx = -1
 
     while lo <= hi:
         comparisons += 1
         mid = (lo + hi) // 2
-        mid_value = _get_field_value(tasks[mid], field)
+        mid_val = str(_get_val(sorted_records[mid], key)).lower()
 
-        if mid_value == query_lower:
-            match_index = mid
+        if mid_val == target_str:
+            found_idx = mid
             break
-        elif mid_value < query_lower:
+        elif mid_val < target_str:
             lo = mid + 1
         else:
             hi = mid - 1
 
-    if match_index == -1:
-        return [], comparisons
-
-    left = match_index
-    while left > 0:
-        comparisons += 1
-        if _get_field_value(tasks[left - 1], field) == query_lower:
-            left -= 1
-        else:
-            break
-
-    right = match_index
-    while right < len(tasks) - 1:
-        comparisons += 1
-        if _get_field_value(tasks[right + 1], field) == query_lower:
-            right += 1
-        else:
-            break
-
-    return tasks[left : right + 1], comparisons
+    return {"index": found_idx, "comparison_count": comparisons}

@@ -1,47 +1,47 @@
 """
-Pydantic schemas for the AI Quick Add feature.
-
-These schemas validate requests and responses for the
-Quick Add API endpoint.
+Pydantic schemas for the AI Quick Add feature per Section 3 specification.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class QuickAddRequest(BaseModel):
-	"""
-	Request schema for Quick Add.
+    """
+    Request schema for Quick Add.
+    Requires `description` (free text) and `project_id` (integer ID).
+    """
 
-	Example:
-	{
-		"text": "Finish login API tomorrow assign Rahul high priority"
-	}
-	"""
+    description: str = Field(
+        ...,
+        description="Free text natural language sentence describing the task",
+        examples=["Finish the report next Friday, it's urgent"],
+    )
 
-	text: str = Field(
-		...,
-		min_length=3,
-		description="Natural language description of a task."
-	)
+    project_id: int = Field(
+        ...,
+        gt=0,
+        description="ID of the existing project this task belongs to",
+        examples=[1],
+    )
+
+    @field_validator("description")
+    @classmethod
+    def validate_description_not_none(cls, v: str) -> str:
+        if v is None:
+            raise ValueError("Description cannot be null")
+        return v
 
 
 class QuickAddResponse(BaseModel):
-	"""
-	Response schema for Quick Add.
-	"""
+    """
+    Response schema for Quick Add — returns 201 Created on success.
+    """
 
-	success: bool = Field(
-		...,
-		description="Whether the task was created successfully."
-	)
-
-	message: str = Field(
-		...,
-		description="Status message."
-	)
-
-	task: dict = Field(
-		default_factory=dict,
-		description="Structured task generated from the input."
-	)
-
+    id: int
+    title: str
+    description: str | None = None
+    status: str = "todo"
+    priority: str = "medium"
+    due_date: str | None = None
+    project_id: int
+    user_id: int | None = None

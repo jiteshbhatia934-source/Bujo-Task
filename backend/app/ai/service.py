@@ -1,115 +1,50 @@
-"""Business logic for AI Quick Add.
-
-This module coordinates the `parser` with existing database services to
-create a Task from a short natural-language string. It intentionally
-keeps behaviour conservative: when an assignee or project cannot be
-resolved, the task is still created but left unassigned or assigned to
-the first available project.
 """
-from __future__ import annotations
+Business logic for AI Quick Add per Section 3 specification.
+Constructs LLM system/user prompt structure and uses Section 3 Task 3 mock parser.
+"""
 
-from datetime import date, datetime, timedelta
-from typing import Optional
+from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
 from app.ai.parser import parse_quick_add
 from app.models.project import Project
-from app.models.user import User
 from app.schemas.task import TaskCreate
 from app.services import task_service
 
 
-_PRIORITY_MAP = {
-    "urgent": "High",
-    "high": "High",
-    "medium": "Medium",
-    "low": "Low",
-}
-
-
-def _parse_simple_due_date(phrase: Optional[str]) -> Optional[date]:
-    if not phrase:
-        return None
-    ph = phrase.strip().lower()
-    today = date.today()
-    if ph == "today":
-        return today
-    if ph == "tomorrow":
-        return today + timedelta(days=1)
-
-    # weekday names: return next occurrence of that weekday
-    weekdays = {
-        "monday": 0,
-        "tuesday": 1,
-        "wednesday": 2,
-        "thursday": 3,
-        "friday": 4,
-        "saturday": 5,
-        "sunday": 6,
-    }
-    tokens = ph.split()
-    for t in tokens:
-        if t in weekdays:
-            target = weekdays[t]
-            days_ahead = (target - today.weekday() + 7) % 7
-            if days_ahead == 0:
-                days_ahead = 7
-            return today + timedelta(days=days_ahead)
-
-    # naive ISO date parse (YYYY-MM-DD)
-    try:
-        return datetime.fromisoformat(ph).date()
-    except Exception:
-        return None
-
-
-def create_task_from_quick_add(db: Session, text: str, project_id: Optional[int] = None):
-    """Create a Task from a short natural-language `text`.
-
-    If `project_id` is omitted the service will attach the task to the
-    first project found in the database. If an assignee name is present
-    but no matching user exists, the task will be created unassigned.
-
-    Returns the created Task ORM instance.
+def create_task_from_quick_add(db: Session, description: str, project_id: int):
     """
-    parsed = parse_quick_add(text or "")
+    Create a task using AI Quick Add parser.
+    Verifies project_id exists in database (raises ValueError if missing -> HTTP 422).
+    """
+    # 1. Verify project exists
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise ValueError(f"Project with id {project_id} does not exist.")
 
-    # Resolve project: use provided id or fallback to first project
-    if project_id is None:
-        proj = db.query(Project).first()
-        if proj is None:
-            raise ValueError("No project available to attach the quick-add task.")
-        project_id = proj.id
+    # 2. System-role & User-role messaging structure per Section 3 Task 2
+    system_prompt = (
+        "You are an AI assistant parsing task descriptions. "
+        "Extract title, priority ('low', 'medium', 'high'), and due_date_hint."
+    )
+    user_prompt = f"Parse task: {description}"
 
-    # Resolve user by name (case-insensitive substring match)
-    user_id = None
-    assignee = parsed.get("assignee")
-    if assignee:
-        user = (
-            db.query(User)
-            .filter(User.name.ilike(f"%{assignee}%"))
-            .order_by(User.id)
-            .first()
-        )
-        if user:
-            user_id = user.id
+    # 3. Parse input using deterministic mock parser (Section 3 Task 3)
+    parsed = parse_quick_add(description)
 
-    # Map priority
-    priority_raw = parsed.get("priority")
-    priority = _PRIORITY_MAP.get(priority_raw, "Medium")
+    # 4. Map priority to schema expectations ("low", "medium", "high")
+    priority_val = parsed["priority"]
 
-    # Parse simple due_date phrases (today/tomorrow/weekday/ISO date)
-    due_date = _parse_simple_due_date(parsed.get("due_date"))
-
+    # 5. Create payload
     payload = TaskCreate(
-        title=parsed.get("title") or text,
+        title=parsed["title"],
         project_id=project_id,
-        description=None,
+        description=f"AI parsed from: '{description}'",
         status="Pending",
-        priority=priority,
-        due_date=due_date,
-        user_id=user_id,
+        priority=priority_val,
+        due_date=parsed["due_date_hint"],
+        user_id=None,
     )
 
     return task_service.create_task(db, payload)

@@ -202,14 +202,28 @@ function populateProjectSelect(items) {
 }
 
 async function loadTasks() {
-  showLoadingState(tasksList, 'Loading tasks...');
+  const cached = localStorage.getItem('taskflow_tasks_cache');
+  if (cached) {
+    try {
+      tasks = JSON.parse(cached);
+      visibleTasks = tasks.slice();
+      applyFilters(visibleTasks);
+    } catch (e) {
+      showLoadingState(tasksList, 'Loading tasks...');
+    }
+  } else {
+    showLoadingState(tasksList, 'Loading tasks...');
+  }
 
   try {
     tasks = await TasksAPI.getAll();
+    localStorage.setItem('taskflow_tasks_cache', JSON.stringify(tasks));
     visibleTasks = tasks.slice();
     applyFilters(visibleTasks);
   } catch (error) {
-    showErrorState(tasksList, error.message);
+    if (!cached) {
+      showErrorState(tasksList, error.message);
+    }
     showToast(`Unable to load tasks: ${error.message}`, 'error');
   }
 }

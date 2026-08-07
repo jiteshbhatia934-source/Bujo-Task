@@ -1,13 +1,12 @@
 """
 Standalone Algorithm Verification Script for Masai Capstone Evaluation.
-Verifies insertion_sort, merge_sort, quick_sort, linear_search, binary_search.
-Prints explicit PASS / FAIL status for each test case.
+Implements exact 7 test cases from Section 2 Task 7 specification.
+Prints PASS/FAIL for every case using plain if/else statements.
 """
 
 import sys
 import os
 
-# Robust path handling to ensure app package is always discoverable
 current_dir = os.path.dirname(os.path.abspath(__file__))
 backend_dir = current_dir if os.path.basename(current_dir) == "backend" else os.path.join(current_dir, "backend")
 
@@ -16,105 +15,99 @@ if backend_dir not in sys.path:
 if current_dir not in sys.path:
     sys.path.insert(0, current_dir)
 
-from types import SimpleNamespace
-
 try:
+    # pyrefly: ignore [missing-import]
     from app.algorithms import (
         insertion_sort,
-        merge_sort,
-        quick_sort,
-        linear_search,
+        insertion_sort_count,
         binary_search,
-        get_key_function,
+        binary_search_count,
+        linear_search,
+        linear_search_count,
     )
 except ImportError:
     from backend.app.algorithms import (
         insertion_sort,
-        merge_sort,
-        quick_sort,
-        linear_search,
+        insertion_sort_count,
         binary_search,
-        get_key_function,
-    )
-
-
-def create_dummy_task(title, priority, status_val):
-    return SimpleNamespace(
-        id=1,
-        title=title,
-        priority=SimpleNamespace(value=priority),
-        status=SimpleNamespace(value=status_val),
-        created_at=None,
+        binary_search_count,
+        linear_search,
+        linear_search_count,
     )
 
 
 def run_checks():
-    print("==================================================")
-    print("       BUJO ALGORITHM SPECIFICATION CHECKS        ")
-    print("==================================================")
+    passed = 0
+    total = 7
 
-    tasks = [
-        create_dummy_task("Write docs", "low", "todo"),
-        create_dummy_task("Fix login bug", "high", "in_progress"),
-        create_dummy_task("Deploy app", "medium", "done"),
-        create_dummy_task("API authentication", "high", "todo"),
-    ]
-
-    title_key = get_key_function("title")
-    priority_key = get_key_function("priority")
-
-    passed_count = 0
-    total_count = 5
-
-    # 1. Check Insertion Sort
-    sorted_insertion = [t.title for t in insertion_sort(tasks, title_key)]
-    expected_title_sort = ["API authentication", "Deploy app", "Fix login bug", "Write docs"]
-    if sorted_insertion == expected_title_sort:
-        print("[PASS] 1. Insertion Sort (Title Ascending)")
-        passed_count += 1
+    # Case 1: insertion_sort on an empty list leaves it empty
+    empty_list = []
+    res1 = insertion_sort(empty_list, key="val")
+    if res1 == [] and empty_list == []:
+        print("PASS: insertion_sort_empty_list")
+        passed += 1
     else:
-        print(f"[FAIL] 1. Insertion Sort (Got {sorted_insertion}, Expected {expected_title_sort})")
+        print(f"FAIL: insertion_sort_empty_list — expected [], got {res1}")
 
-    # 2. Check Merge Sort
-    sorted_merge = [t.title for t in merge_sort(tasks, priority_key)]
-    expected_prio_sort = ["Write docs", "Deploy app", "Fix login bug", "API authentication"]
-    if sorted_merge == expected_prio_sort:
-        print("[PASS] 2. Merge Sort (Priority Ascending)")
-        passed_count += 1
+    # Case 2: insertion_sort on a single-element list leaves that element unchanged
+    single = [{"val": 42}]
+    res2 = insertion_sort(single, key="val")
+    if res2 == [{"val": 42}]:
+        print("PASS: insertion_sort_single_element")
+        passed += 1
     else:
-        print(f"[FAIL] 2. Merge Sort (Got {sorted_merge}, Expected {expected_prio_sort})")
+        print(f"FAIL: insertion_sort_single_element — expected [{'{val: 42}'}], got {res2}")
 
-    # 3. Check Quick Sort
-    sorted_quick = [t.title for t in quick_sort(tasks, title_key, reverse=True)]
-    expected_title_rev = ["Write docs", "Fix login bug", "Deploy app", "API authentication"]
-    if sorted_quick == expected_title_rev:
-        print("[PASS] 3. Quick Sort (Title Descending)")
-        passed_count += 1
+    # Case 3: binary_search finds first, last, and middle index in sorted list
+    sorted_list = [{"val": "apple"}, {"val": "banana"}, {"val": "cherry"}]
+    idx_first = binary_search(sorted_list, "apple", key="val")
+    idx_mid = binary_search(sorted_list, "banana", key="val")
+    idx_last = binary_search(sorted_list, "cherry", key="val")
+    if idx_first == 0 and idx_mid == 1 and idx_last == 2:
+        print("PASS: binary_search_first_mid_last")
+        passed += 1
     else:
-        print(f"[FAIL] 3. Quick Sort (Got {sorted_quick}, Expected {expected_title_rev})")
+        print(f"FAIL: binary_search_first_mid_last — expected (0, 1, 2), got ({idx_first}, {idx_mid}, {idx_last})")
 
-    # 4. Check Linear Search
-    linear_res = [t.title for t in linear_search(tasks, "login", "title")]
-    if linear_res == ["Fix login bug"]:
-        print("[PASS] 4. Linear Search (Substring 'login')")
-        passed_count += 1
+    # Case 4: binary_search returns not-found (-1) when target absent
+    idx_absent = binary_search(sorted_list, "dragonfruit", key="val")
+    if idx_absent == -1:
+        print("PASS: binary_search_absent_value")
+        passed += 1
     else:
-        print(f"[FAIL] 4. Linear Search (Got {linear_res}, Expected ['Fix login bug'])")
+        print(f"FAIL: binary_search_absent_value — expected -1, got {idx_absent}")
 
-    # 5. Check Binary Search
-    sorted_for_bs = insertion_sort(tasks, title_key)
-    binary_res = [t.title for t in binary_search(sorted_for_bs, "Deploy app", "title")]
-    if binary_res == ["Deploy app"]:
-        print("[PASS] 5. Binary Search (Exact match 'Deploy app')")
-        passed_count += 1
+    # Case 5: insertion_sort_count returns int > 0 and leaves list sorted
+    small_list = [{"val": 30}, {"val": 10}, {"val": 20}]
+    cnt5 = insertion_sort_count(small_list, key="val")
+    if small_list == [{"val": 10}, {"val": 20}, {"val": 30}] and type(cnt5) is int and cnt5 > 0:
+        print("PASS: insertion_sort_count_returns_int")
+        passed += 1
     else:
-        print(f"[FAIL] 5. Binary Search (Got {binary_res}, Expected ['Deploy app'])")
+        print(f"FAIL: insertion_sort_count_returns_int — got count {cnt5}, list {small_list}")
 
-    print("==================================================")
-    print(f"RESULT: {passed_count}/{total_count} CHECKS PASSED")
-    print("==================================================")
+    # Case 6: binary_search_count returns dict {"index": expected_idx, "comparison_count": int > 0}
+    dict_sorted = [{"val": "a"}, {"val": "b"}, {"val": "c"}]
+    res6 = binary_search_count(dict_sorted, "b", key="val")
+    if res6.get("index") == 1 and type(res6.get("comparison_count")) is int and res6["comparison_count"] > 0:
+        print("PASS: binary_search_count_dict")
+        passed += 1
+    else:
+        print(f"FAIL: binary_search_count_dict — expected index 1 with count > 0, got {res6}")
 
-    if passed_count != total_count:
+    # Case 7: linear_search_count for absent value returns {"index": -1, "comparison_count": len(list)}
+    items7 = [{"val": "x"}, {"val": "y"}, {"val": "z"}]
+    res7 = linear_search_count(items7, "w", key="val")
+    if res7.get("index") == -1 and res7.get("comparison_count") == len(items7):
+        print("PASS: linear_search_count_absent")
+        passed += 1
+    else:
+        print(f"FAIL: linear_search_count_absent — expected index -1, count {len(items7)}, got {res7}")
+
+    print("--------------------------------------------------")
+    print(f"SUMMARY: {passed}/{total} CASES PASSED")
+
+    if passed != total:
         sys.exit(1)
 
 

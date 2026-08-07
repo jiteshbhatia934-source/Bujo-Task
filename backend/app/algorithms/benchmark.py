@@ -8,14 +8,14 @@ import time
 from typing import TYPE_CHECKING, TypedDict
 
 from app.algorithms.sorting import (
-    insertion_sort_with_count,
+    insertion_sort_count,
     merge_sort_with_count,
     quick_sort_with_count,
     get_key_function,
 )
 from app.algorithms.searching import (
-    linear_search_with_count,
-    binary_search_with_count,
+    linear_search_count,
+    binary_search_count,
 )
 
 if TYPE_CHECKING:
@@ -34,7 +34,7 @@ class BenchmarkResult(TypedDict):
 def benchmark_insertion_sort(tasks: list["Task"], sort_by: str = "title") -> BenchmarkResult:
     key = get_key_function(sort_by)
     start = time.perf_counter()
-    result, count = insertion_sort_with_count(tasks, key)
+    count = insertion_sort_count(tasks, key)
     elapsed = time.perf_counter() - start
 
     return BenchmarkResult(
@@ -43,7 +43,7 @@ def benchmark_insertion_sort(tasks: list["Task"], sort_by: str = "title") -> Ben
         dataset_size=len(tasks),
         elapsed_ms=round(elapsed * 1000, 4),
         comparison_count=count,
-        result_count=len(result),
+        result_count=len(tasks),
     )
 
 
@@ -81,7 +81,7 @@ def benchmark_quick_sort(tasks: list["Task"], sort_by: str = "title") -> Benchma
 
 def benchmark_linear_search(tasks: list["Task"], query: str, field: str = "title") -> BenchmarkResult:
     start = time.perf_counter()
-    result, count = linear_search_with_count(tasks, query, field)
+    res = linear_search_count(tasks, query, field)
     elapsed = time.perf_counter() - start
 
     return BenchmarkResult(
@@ -89,8 +89,8 @@ def benchmark_linear_search(tasks: list["Task"], query: str, field: str = "title
         field=field,
         dataset_size=len(tasks),
         elapsed_ms=round(elapsed * 1000, 4),
-        comparison_count=count,
-        result_count=len(result),
+        comparison_count=res["comparison_count"],
+        result_count=1 if res["index"] != -1 else 0,
     )
 
 
@@ -99,7 +99,7 @@ def benchmark_binary_search(tasks: list["Task"], query: str, field: str = "title
     sorted_tasks, _ = merge_sort_with_count(tasks, key)
 
     start = time.perf_counter()
-    result, count = binary_search_with_count(sorted_tasks, query, field)
+    res = binary_search_count(sorted_tasks, query, field)
     elapsed = time.perf_counter() - start
 
     return BenchmarkResult(
@@ -107,8 +107,8 @@ def benchmark_binary_search(tasks: list["Task"], query: str, field: str = "title
         field=field,
         dataset_size=len(sorted_tasks),
         elapsed_ms=round(elapsed * 1000, 4),
-        comparison_count=count,
-        result_count=len(result),
+        comparison_count=res["comparison_count"],
+        result_count=1 if res["index"] != -1 else 0,
     )
 
 
