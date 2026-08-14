@@ -251,12 +251,3 @@ The repository commit history features explicit feature branches merged back int
 * `feature/documentation` — Capstone documentation and checklist.
 
 ---
-
-## 🎓 Masai School Capstone Checklist Confirmation
-
-- [x] **CORS Restricted Origins**: Explicit origins (`http://localhost:5500`, `http://127.0.0.1:5500`) and explicit allowed HTTP methods/headers.
-- [x] **Algorithm Requirements**: `insertion_sort`, `binary_search`, `linear_search` power backend `/tasks?sort=...` and `/tasks/search` endpoints.
-- [x] **Comparison Wrappers & Benchmarks**: Counted comparison wrappers (`insertion_sort_count`, `binary_search_count`, `linear_search_count`).
-- [x] **Standalone Check Script**: `check_algorithms.py` prints 7/7 PASS lines.
-- [x] **Section 3 Keyless Mock**: `POST /tasks/quick-add` operates with zero API keys / zero network calls.
-- [x] **Documentation**: Full setup, startup commands, endpoint payloads, complexity write-up, prompting rationale, and 5 worked examples in `README.md`.
